@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Prediction Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        nav {
+            background-color: #2c3e50;
+            padding: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        nav a:hover {
+            background-color: #34495e;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .dashboard {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        .high-risk {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .low-risk {
+            background-color: #27ae60;
+            color: white;
+        }
+        .error {
+            background-color: #f39c12;
+            color: white;
+        }
+        .loading {
+            text-align: center;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/predict">Predict Risk</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard">
+            <h1>Healthcare Readmission Risk Predictor</h1>
+            <form id="predictionForm">
+                <div class="form-group">
+                    <label for="age">Age:</label>
+                    <input type="number" id="age" required min="0" max="120">
+                </div>
+                <div class="form-group">
+                    <label for="glucose_level">Glucose Level:</label>
+                    <input type="number" id="glucose_level" required min="0" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="blood_pressure">Blood Pressure:</label>
+                    <input type="number" id="blood_pressure" required min="0" max="300">
+                </div>
+                <div class="form-group">
+                    <label for="bmi">BMI:</label>
+                    <input type="number" id="bmi" required min="0" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="previous_admissions">Previous Admissions:</label>
+                    <input type="number" id="previous_admissions" required min="0">
+                </div>
+                <button type="submit">Predict Readmission Risk</button>
+            </form>
+            <div id="result" class="result">
+                <h3>Prediction Result:</h3>
+                <p id="resultText"></p>
+            </div>
+        </div>
+    </div>
+        <form id="predictionForm">
+            <div class="form-group">
+                <label for="age">Age:</label>
+                <input type="number" id="age" required min="0" max="120">
+            </div>
+            <div class="form-group">
+                <label for="glucose_level">Glucose Level:</label>
+                <input type="number" id="glucose_level" required min="0" step="0.1">
+            </div>
+            <div class="form-group">
+                <label for="blood_pressure">Blood Pressure:</label>
+                <input type="number" id="blood_pressure" required min="0" max="300">
+            </div>
+            <div class="form-group">
+                <label for="bmi">BMI:</label>
+                <input type="number" id="bmi" required min="0" step="0.1">
+            </div>
+            <div class="form-group">
+                <label for="previous_admissions">Previous Admissions:</label>
+                <input type="number" id="previous_admissions" required min="0">
+            </div>
+            <button type="submit">Predict Readmission Risk</button>
+        </form>
+        <div id="result" class="result">
+            <h3>Prediction Result:</h3>
+            <p id="resultText"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const resultDiv = document.getElementById('result');
+            const resultText = document.getElementById('resultText');
+
+            // Show loading
+            resultDiv.className = 'result loading';
+            resultDiv.style.display = 'block';
+            resultText.innerHTML = 'Analyzing patient data...';
+
+            // Get form data
+            const data = {
+                age: parseInt(document.getElementById('age').value),
+                glucose_level: parseFloat(document.getElementById('glucose_level').value),
+                blood_pressure: parseInt(document.getElementById('blood_pressure').value),
+                bmi: parseFloat(document.getElementById('bmi').value),
+                previous_admissions: parseInt(document.getElementById('previous_admissions').value)
+            };
+
+            // Send request
+            fetch('/api/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.error) {
+                    resultDiv.className = 'result error';
+                    resultText.innerHTML = `Error: ${result.error}`;
+                } else {
+                    const riskClass = result.message === 'High Risk' ? 'high-risk' : 'low-risk';
+                    resultDiv.className = `result ${riskClass}`;
+                    resultText.innerHTML = `
+                        <strong>${result.message}</strong><br>
+                        Prediction: ${result.prediction === 1 ? 'Readmission Likely' : 'No Readmission'}<br>
+                        Risk Probability: ${(result.risk_probability * 100).toFixed(1)}%
+                    `;
+                }
+            })
+            .catch(error => {
+                resultDiv.className = 'result error';
+                resultText.innerHTML = 'Error: Unable to connect to prediction service';
+                console.error('Error:', error);
+            });
+        });
+    </script>
+</body>
+</html>
